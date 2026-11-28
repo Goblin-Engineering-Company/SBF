@@ -6,7 +6,7 @@ Lures, bobbers, food, drink and your fishing gear all ride on that same key. SBF
 
 **One press, one action. Always.** SBF never fishes by itself. Every cast, every loot and every buff happens because you pressed the key, through Blizzard's own secure buttons. No automation, no timers clicking for you.
 
-**Free, and it stays free.** If SBF saves you some clicks, you can buy the goblins a Kaja'Cola on [Ko-fi](https://ko-fi.com/goblinengineeringco). It keeps the workshop running.
+**Free, and it stays free.** If SBF saves you some clicks, you can buy the goblins a Kaja'Cola on [Ko-fi](https://ko-fi.com/goblinengineeringco) or at [goblineng.co/support](https://goblineng.co/support). It keeps the workshop running.
 
 ## Skilling up on Forever?
 
