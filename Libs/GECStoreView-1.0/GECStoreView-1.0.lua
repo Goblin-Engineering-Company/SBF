@@ -1,6 +1,6 @@
 -- GECStoreView-1.0 — shared log-viewer widget for GEC addons. Renders a GECStore stream into one
 -- standardized line format + a per-kind show/hide filter, so SBF and Haul share one log look.
-local MAJOR, MINOR = "GECStoreView-1.0", 9
+local MAJOR, MINOR = "GECStoreView-1.0", 10
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 GECStoreView = lib
@@ -21,7 +21,8 @@ function lib.ColorItemLink(link)
   if type(link) ~= "string" then return link end
   local bare = link:match("|Hitem:.-|h.-|h")
   if not bare then return link end                       -- not an item link; leave untouched
-  local quality = GetItemInfo and select(3, GetItemInfo(link))
+  local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo   -- MINOR 10: Retail 12.1.5 dropped the old global
+  local quality = get and select(3, get(link))
   local q = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
   if q then
     if q.color and q.color.WrapTextInColorCode then return q.color:WrapTextInColorCode(bare) end

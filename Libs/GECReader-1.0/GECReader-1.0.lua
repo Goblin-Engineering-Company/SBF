@@ -1,7 +1,7 @@
 -- GECReader-1.0 — the single getter layer for GEC addons: the ONLY code that touches Blizzard APIs.
 -- Current.* = live/transient reads; Resolve.* = stable id-keyed reads. The raw WoW calls live in the
 -- injectable _adapter (mocked in tests); the facade below does the assembly + profiling + secret handling.
-local MAJOR, MINOR = "GECReader-1.0", 13
+local MAJOR, MINOR = "GECReader-1.0", 14
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 GECReader = lib
@@ -265,8 +265,10 @@ if C_Map or C_UnitAuras or GetBuildInfo then
     return nil
   end
   function a.item(id)
-    if not GetItemInfo then return nil end
-    local name, _, quality, _, _, _, _, _, _, icon, sell = GetItemInfo(id)
+    -- MINOR 14: Retail 12.1.5 dropped the old global GetItemInfo; C_Item has the same returns.
+    local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    if not get then return nil end
+    local name, _, quality, _, _, _, _, _, _, icon, sell = get(id)
     return name and { name = name, quality = quality, icon = icon, sellPrice = sell } or nil
   end
   function a.currency(id)
