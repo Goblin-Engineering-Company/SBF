@@ -1931,7 +1931,10 @@ castFailFrame:RegisterEvent("CHAT_MSG_LOOT")
 castFailFrame:RegisterEvent("PLAYER_STARTED_MOVING")   -- mark a MOVEMENT interrupt even if motion ended before the stop
 castFailFrame:RegisterEvent("PLAYER_REGEN_DISABLED")   -- entered COMBAT during the channel = a combat interrupt
 castFailFrame:SetScript("OnEvent", function(_, ev, a, b)
-  if ev == "UI_ERROR_MESSAGE" then
+  if ev == "UI_ERROR_MESSAGE" and b ~= nil and issecretvalue and issecretvalue(b) then
+    -- A secret error text (WoW 12 / Forever 1.60) can't be read: indexing BAGS_FULL_ERR or :lower() on it errors
+    -- under addon taint. Skip it — that one error gets no bags-full pause / cast-fail back-off / sound / log entry.
+  elseif ev == "UI_ERROR_MESSAGE" then
     if BAGS_FULL_ERR[b] then SBF._lootBlocked = true end   -- bags full while looting -> pause casts (a recast would close the window + mail the loot)
     -- Line of sight is not fishing-specific: any spell (a combat ability, a heal) raises it. Count it as a FISHING
     -- cast-fail only right after an action-key press, or every blocked Fireball lands in the fishing stats.

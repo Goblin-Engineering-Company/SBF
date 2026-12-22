@@ -19,7 +19,7 @@
 --
 -- EMBED-SYNC: copied verbatim into addons/_libs/, addons/SBF/Libs/, addons/Haul/Libs/. A lib edit must propagate
 -- to ALL copies — bump MINOR so the newest copy wins via LibStub until the others sync.
-local MAJOR, MINOR = "GECLoot-1.0", 17  -- 17: "empty" = no slot holding anything (a window of None-type slots counts too). 16: close an EMPTY loot window while auto-looting (WoW Forever now opens one for a corpse with no loot; the suppressed window sat open and invisible, holding the character in the loot state until they moved). 15: WoW Forever / Classic Fishing spell ids + name fallback via PROFESSIONS_FISHING (the retail 131474 may not exist there, which left fish loot tagged "chest"). 14: 14: in-window source deferral — re-resolve src=nil slots each auto-loot tick + on LOOT_OPENED so the callback carries the REAL objID (GetLootSourceInfo lags window-open); fishing-tail fallback (13) covers the never-resolves case
+local MAJOR, MINOR = "GECLoot-1.0", 18  -- 18: skip a SECRET CHAT_MSG_OPENING payload (string ops on it error under addon taint). 17: "empty" = no slot holding anything (a window of None-type slots counts too). 16: close an EMPTY loot window while auto-looting (WoW Forever now opens one for a corpse with no loot; the suppressed window sat open and invisible, holding the character in the loot state until they moved). 15: WoW Forever / Classic Fishing spell ids + name fallback via PROFESSIONS_FISHING (the retail 131474 may not exist there, which left fish loot tagged "chest"). 14: 14: in-window source deferral — re-resolve src=nil slots each auto-loot tick + on LOOT_OPENED so the callback carries the REAL objID (GetLootSourceInfo lags window-open); fishing-tail fallback (13) covers the never-resolves case
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -469,7 +469,7 @@ end
 -- "You perform <skill> on <node>." — tag the recent gather node + its skill (herb/mining/gather) for the
 -- classifier. English match; other locales just leave node/skill unresolved (graceful — src stays generic).
 local function onOpening(msg)
-  if type(msg) ~= "string" then return end
+  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end
   local skillTxt, node = msg:match("[Pp]erform (.-) on (.+)$")
   if not node then return end
   node = node:gsub("%s*%.%s*$", "")
