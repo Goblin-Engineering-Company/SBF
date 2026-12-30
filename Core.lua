@@ -1775,14 +1775,16 @@ SBF._ClassifyCast = classifyCast
 -- was designed to be noticed. Adding a cause here is now the whole job.
 -- `legacy` marks a value no live path can emit: rows written before 2026.08.03 literally stored "unknown", and
 -- the permanent all-time rollup already counted them, so it must still RENDER even though nothing adds to it.
+-- `desc` is the Stats tooltip's explanation of that cause (SBF-005): the tooltip is built from this table, so a new
+-- cause can't ship without its explanation.
 SBF.INTERRUPT_CAUSES = {
-  { key = "combat",       label = "combat" },
-  { key = "moving",       label = "movement" },
-  { key = "jump",         label = "jump" },
-  { key = "looted",       label = "looted" },          -- a chest took the cast (its loot window opened mid-cast)
-  { key = "canceled",     label = "canceled" },        -- no reel was performed at all, usually Escape
-  { key = "unattributed", label = "unattributed" },    -- CANARY: unreachable by construction; a sighting is a bug
-  { key = "unknown",      label = "unknown (older data)", legacy = true },
+  { key = "combat",       label = "combat",       desc = "pulled into combat mid-cast" },
+  { key = "moving",       label = "movement",     desc = "you moved" },
+  { key = "jump",         label = "jump",         desc = "you jumped" },
+  { key = "looted",       label = "looted",       desc = "a chest took the cast instead of the bobber" },
+  { key = "canceled",     label = "canceled",     desc = "the line was never reeled, usually Escape" },
+  { key = "unattributed", label = "unattributed", desc = "SBF couldn't tell why. This should never happen; please report it" },   -- CANARY
+  { key = "unknown",      label = "unknown (older data)", desc = "older casts, from before SBF recorded a reason", legacy = true },
 }
 -- key -> pretty label, for the single-row renderers.
 SBF.INTERRUPT_CAUSE_LABEL = {}

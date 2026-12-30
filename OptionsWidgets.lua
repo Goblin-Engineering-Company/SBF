@@ -218,6 +218,24 @@ local function slotIcon(e)
 end
 local function slotLink(id) local _, l = GetItemInfo(id); return l or ("item:" .. id) end
 
+-- SBF-008: does the running client know this item / spell at all? The shipped catalog, the curated boats and
+-- the account-wide learned items are Retail ids, and the Forever client has no record of most of them, so the
+-- pickers drew a row of "?" icons there. GetItemInfoInstant / C_Spell.GetSpellInfo read the client's own
+-- tables (no server round trip) and return nil for an id it doesn't have. Forever only: on Retail a brand-new
+-- hotfixed item can briefly read nil too, and hiding a real item there would be worse than a "?".
+-- Items you picked yourself still show either way (the selected loop never asks this).
+function ns.ExistsInClient(id)
+  if not SBF.CLASSIC_GEAR then return true end
+  local sid = ns.spellEntry and ns.spellEntry(id)
+  if sid then
+    if not (C_Spell and C_Spell.GetSpellInfo) then return true end
+    return C_Spell.GetSpellInfo(sid) ~= nil
+  end
+  local n = tonumber(id)
+  if not (n and GetItemInfoInstant) then return true end
+  return GetItemInfoInstant(n) ~= nil
+end
+
 local function inItems(def, id)
   for _, x in ipairs(def.items or {}) do if x == id then return true end end
 end
@@ -452,6 +470,7 @@ local function buildCatalogSlot(r, def0, slotKey, reflow)
   -- collectible you OWN (a toy/boat, or a known spell) shows when "Show Warband items" is on; something you
   -- don't own shows (grayed) when its show-unowned toggle is on. Returns show(bool), owned(bool).
   local function pickShow(id, source)
+    if not ns.ExistsInClient(id) then return false, false end   -- SBF-008: a Retail-only item on Forever is a "?"
     local sid = ns.spellEntry and ns.spellEntry(id)
     if sid then
       if IsSpellKnown and IsSpellKnown(sid) then return SBFDB.showWarbandItems ~= false, true end

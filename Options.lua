@@ -2630,7 +2630,14 @@ local function Build()
         local sub = fsAcquire("GameFontHighlightSmall"); sub:SetPoint("TOPLEFT", PAD + 8, y)
         sub:SetText("|cff" .. (KIND_COLOR.interrupt or "ff6060") .. "interrupts|r  " .. table.concat(parts, "   ·   "))
         Theme.Font(sub, "textDim")
-        tipAcquire(W - PAD * 2 - 8, 15, "Why casts were interrupted", "combat = pulled into combat mid-cast · movement = you moved · jump · looted = a chest took the cast instead of the bobber · canceled = the line was never reeled, usually Escape · unknown = older casts, from before SBF recorded a reason. Detected during the cast."):SetPoint("TOPLEFT", PAD + 8, y)
+        local why = {}                                           -- SBF-005: built from the same table as the line above
+        for _, c in ipairs(SBF.INTERRUPT_CAUSES or {}) do
+          if (ic[c.key] or 0) > 0 or not (c.legacy or c.key == "unattributed") then
+            why[#why + 1] = c.desc and (c.label .. " = " .. c.desc) or c.label
+          end
+        end
+        if unk > 0 then why[#why + 1] = "uncategorized = a reason this version of SBF doesn't know" end
+        tipAcquire(W - PAD * 2 - 8, 15, "Why casts were interrupted", table.concat(why, " · ") .. ". Detected during the cast."):SetPoint("TOPLEFT", PAD + 8, y)
         y = y - 15
       end
     end
